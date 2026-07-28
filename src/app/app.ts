@@ -15,6 +15,5 @@ export class App {
 
   closeMenu(): void {
     this.menuOpen.set(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }

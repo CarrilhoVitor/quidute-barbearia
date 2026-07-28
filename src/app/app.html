@@ -6,7 +6,13 @@
   
 
   <nav [class.open]="menuOpen()" aria-label="Navegação principal">
-    <a routerLink="/inicio" routerLinkActive="active" (click)="closeMenu()">Início</a>
+    <a
+      routerLink="/inicio"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      (click)="closeMenu()"
+      >Início</a
+    >
     <a routerLink="/agendar" routerLinkActive="active" (click)="closeMenu()">Agendar</a>
     <a routerLink="/barbeiro" routerLinkActive="active" (click)="closeMenu()">Área do barbeiro</a>
     <a routerLink="/admin" routerLinkActive="active" (click)="closeMenu()">Admin</a>
