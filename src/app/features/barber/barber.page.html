@@ -1,0 +1,24 @@
+<section class="dashboard-page view-enter">
+  <div class="dashboard-heading">
+    <div><p class="eyebrow"><span></span> Área do barbeiro</p><h1>Bom dia, Diego.</h1><p>Confira como está o seu dia.</p></div>
+    <button mat-flat-button class="primary-button" (click)="notify('Novo horário bloqueado na agenda.')"><mat-icon>block</mat-icon> Bloquear horário</button>
+  </div>
+  <div class="metric-grid barber-metrics">
+    <article><span class="metric-icon"><mat-icon>today</mat-icon></span><small>Agendamentos hoje</small><strong>8</strong><em>2 horários livres</em></article>
+    <article><span class="metric-icon"><mat-icon>payments</mat-icon></span><small>Faturamento previsto</small><strong>R$ 485</strong><em>+12% esta semana</em></article>
+    <article><span class="metric-icon"><mat-icon>schedule</mat-icon></span><small>Próximo cliente</small><strong>09:00</strong><em>Rafael Lima</em></article>
+  </div>
+  <div class="dashboard-panel">
+    <div class="panel-title"><div><h2>Agenda de hoje</h2><p>Segunda-feira, 27 de julho</p></div><button mat-button><mat-icon>calendar_month</mat-icon> Ver calendário</button></div>
+    <div class="appointment-list">
+      @for (item of appointments; track item.time) {
+        <article>
+          <time>{{ item.time }}</time><span class="avatar">{{ item.initials }}</span>
+          <div><strong>{{ item.customer }}</strong><small>{{ item.service }}</small></div>
+          <span class="status" [class.waiting]="item.status === 'aguardando'">{{ item.status }}</span>
+          <button mat-icon-button aria-label="Mais opções" (click)="notify('Opções do agendamento abertas.')"><mat-icon>more_horiz</mat-icon></button>
+        </article>
+      }
+    </div>
+  </div>
+</section>

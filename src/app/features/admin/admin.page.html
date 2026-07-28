@@ -1,0 +1,29 @@
+<section class="dashboard-page view-enter">
+  <div class="dashboard-heading">
+    <div><p class="eyebrow"><span></span> Administração</p><h1>Visão geral</h1><p>Acompanhe a operação da barbearia.</p></div>
+    <button mat-flat-button class="primary-button" (click)="notify('Relatório sendo preparado.')"><mat-icon>download</mat-icon> Exportar relatório</button>
+  </div>
+  <div class="metric-grid admin-metrics">
+    <article><span class="metric-icon"><mat-icon>calendar_month</mat-icon></span><small>Agendamentos</small><strong>148</strong><em>+18% no mês</em></article>
+    <article><span class="metric-icon"><mat-icon>payments</mat-icon></span><small>Faturamento</small><strong>R$ 9,4 mil</strong><em>+9,2% no mês</em></article>
+    <article><span class="metric-icon"><mat-icon>groups</mat-icon></span><small>Clientes ativos</small><strong>326</strong><em>24 novos clientes</em></article>
+    <article><span class="metric-icon"><mat-icon>content_cut</mat-icon></span><small>Barbeiros ativos</small><strong>4</strong><em>87% de ocupação</em></article>
+  </div>
+  <div class="admin-layout">
+    <div class="dashboard-panel chart-panel">
+      <div class="panel-title"><div><h2>Movimento da semana</h2><p>Agendamentos por dia</p></div><button mat-button>Esta semana <mat-icon>expand_more</mat-icon></button></div>
+      <div class="chart" aria-label="Gráfico de agendamentos">
+        @for (bar of weeklyMovement; track bar.label; let index = $index) {
+          <div><span [style.height.%]="bar.value"></span><small>{{ bar.label }}</small></div>
+        }
+      </div>
+    </div>
+    <aside class="dashboard-panel quick-actions">
+      <div class="panel-title"><div><h2>Ações rápidas</h2><p>Gerencie sua operação</p></div></div>
+      <button (click)="notify('Gestão de usuários aberta.')"><mat-icon>manage_accounts</mat-icon><span><strong>Usuários</strong><small>Clientes e permissões</small></span><mat-icon>chevron_right</mat-icon></button>
+      <button (click)="notify('Gestão de barbeiros aberta.')"><mat-icon>badge</mat-icon><span><strong>Barbeiros</strong><small>Equipe e horários</small></span><mat-icon>chevron_right</mat-icon></button>
+      <button (click)="notify('Gestão de serviços aberta.')"><mat-icon>content_cut</mat-icon><span><strong>Serviços</strong><small>Preços e duração</small></span><mat-icon>chevron_right</mat-icon></button>
+      <button (click)="notify('Configurações abertas.')"><mat-icon>tune</mat-icon><span><strong>Configurações</strong><small>Regras do sistema</small></span><mat-icon>chevron_right</mat-icon></button>
+    </aside>
+  </div>
+</section>

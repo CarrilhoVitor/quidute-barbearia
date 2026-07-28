@@ -1,0 +1,62 @@
+<section class="booking-page view-enter">
+  <div class="page-intro">
+    <a mat-button routerLink="/inicio"><mat-icon>arrow_back</mat-icon> Voltar</a>
+    <p class="eyebrow"><span></span> Agendamento</p>
+    <h1>Reserve seu momento</h1>
+    <p>Rápido, simples e sem ligações.</p>
+  </div>
+  <div class="booking-shell">
+    <div class="step-header">
+      <div><b>0{{ flow.step() }}</b><span>de 03</span></div>
+      <div class="step-copy">
+        <strong>{{ flow.step() === 1 ? 'Escolha o serviço' : flow.step() === 2 ? 'Data e horário' : 'Confirme os dados' }}</strong>
+        <small>{{ flow.step() === 1 ? 'O que vamos fazer hoje?' : flow.step() === 2 ? 'Quando fica melhor para você?' : 'Confira antes de reservar' }}</small>
+      </div>
+    </div>
+    <mat-progress-bar mode="determinate" [value]="flow.progress()" />
+
+    <div class="step-content" [attr.data-step]="flow.step()">
+      @if (flow.step() === 1) {
+        <div class="booking-services">
+          @for (service of services; track service.id) {
+            <button type="button" (click)="chooseService(service)">
+              <span class="service-icon"><mat-icon>{{ service.icon }}</mat-icon></span>
+              <span><strong>{{ service.name }}</strong><small>{{ service.duration }} min · {{ service.description }}</small></span>
+              <b>{{ currency(service.price) }}</b><mat-icon>chevron_right</mat-icon>
+            </button>
+          }
+        </div>
+      }
+      @if (flow.step() === 2) {
+        <div class="schedule-picker">
+          <h3>Selecione o dia</h3>
+          <div class="date-row">
+            @for (date of dates; track date) {
+              <button [class.selected]="flow.selectedDate() === date" (click)="flow.selectedDate.set(date)">{{ date }}</button>
+            }
+          </div>
+          <h3>Horários disponíveis</h3>
+          <div class="time-grid">
+            @for (time of times; track time) {
+              <button (click)="flow.selectTime(time)">{{ time }}</button>
+            }
+          </div>
+          <button mat-button class="back-step" (click)="flow.previousStep()"><mat-icon>arrow_back</mat-icon> Alterar serviço</button>
+        </div>
+      }
+      @if (flow.step() === 3) {
+        <div class="confirmation">
+          <div class="success-mark"><mat-icon>done</mat-icon></div>
+          <h2>Está tudo certo?</h2>
+          <div class="summary-card">
+            <div><mat-icon>content_cut</mat-icon><span><small>Serviço</small><strong>{{ flow.selectedService()?.name }}</strong></span></div>
+            <div><mat-icon>calendar_today</mat-icon><span><small>Data e horário</small><strong>{{ flow.selectedDate() }} às {{ flow.selectedTime() }}</strong></span></div>
+            <div><mat-icon>payments</mat-icon><span><small>Valor</small><strong>{{ currency(flow.selectedService()?.price || 0) }}</strong></span></div>
+          </div>
+          <button mat-flat-button class="primary-button confirm-button" (click)="confirmBooking()">Confirmar reserva <mat-icon>check</mat-icon></button>
+          <button mat-button (click)="flow.previousStep()">Voltar e alterar</button>
+        </div>
+      }
+    </div>
+  </div>
+</section>

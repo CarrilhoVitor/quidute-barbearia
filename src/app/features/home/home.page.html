@@ -1,0 +1,53 @@
+<section class="hero view-enter">
+  <div class="hero-copy">
+    <p class="eyebrow"><span></span> Tradição desde 2016</p>
+    <h1>Seu estilo.<br /><em>Do seu jeito.</em></h1>
+    <p class="hero-text">Cuidado, precisão e atitude em cada detalhe. Reserve seu horário em poucos cliques.</p>
+    <div class="hero-actions">
+      <button mat-flat-button class="primary-button" (click)="startBooking()">
+        Agendar agora <mat-icon>arrow_forward</mat-icon>
+      </button>
+      <button mat-button class="text-button" (click)="servicesSection.scrollIntoView({ behavior: 'smooth' })">
+        Conhecer serviços
+      </button>
+    </div>
+    <div class="social-proof">
+      <div class="avatars"><span>RL</span><span>MV</span><span>PA</span></div>
+      <div><strong>4.9 <mat-icon>star</mat-icon></strong><small>+500 clientes satisfeitos</small></div>
+    </div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+    <img src="assets/logo-oudute-hero.png" alt="" />
+    <span class="floating-card card-top"><mat-icon>verified</mat-icon><b>Atendimento</b><small>personalizado</small></span>
+    <span class="floating-card card-bottom"><mat-icon>schedule</mat-icon><b>Seu horário</b><small>sem espera</small></span>
+  </div>
+</section>
+
+<section class="services-section" #servicesSection>
+  <div class="section-heading">
+    <div><p class="eyebrow"><span></span> Nossos serviços</p><h2>Escolha sua experiência</h2></div>
+    <p>Do clássico ao contemporâneo, cada serviço é pensado para valorizar sua identidade.</p>
+  </div>
+  <div class="service-grid">
+    @for (service of services; track service.id; let index = $index) {
+      <article class="service-card" [style.--delay]="index * 70 + 'ms'">
+        <div class="service-icon"><mat-icon>{{ service.icon }}</mat-icon></div>
+        <p class="service-number">0{{ index + 1 }}</p>
+        <h3>{{ service.name }}</h3>
+        <p>{{ service.description }}</p>
+        <div class="service-meta">
+          <span><mat-icon>schedule</mat-icon>{{ service.duration }} min</span>
+          <strong>{{ currency(service.price) }}</strong>
+        </div>
+        <button type="button" (click)="startBooking(service)">Escolher <mat-icon>arrow_outward</mat-icon></button>
+      </article>
+    }
+  </div>
+</section>
+
+<section class="feature-strip">
+  <div><mat-icon>event_available</mat-icon><span><strong>Agenda online</strong><small>Reserve a qualquer hora</small></span></div>
+  <div><mat-icon>notifications_active</mat-icon><span><strong>Lembretes automáticos</strong><small>Você não perde o horário</small></span></div>
+  <div><mat-icon>workspace_premium</mat-icon><span><strong>Profissionais experientes</strong><small>Cuidado em cada detalhe</small></span></div>
+</section>
