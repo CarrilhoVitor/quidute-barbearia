@@ -12,6 +12,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 })
 export class App {
   readonly menuOpen = signal(false);
+  readonly currentYear = new Date().getFullYear();
 
   closeMenu(): void {
     this.menuOpen.set(false);

@@ -14,6 +14,12 @@ export class BarberPage {
   private readonly notification = inject(NotificationService);
 
   readonly appointments = this.barberApi.getTodayAppointments();
+  readonly todayLabel = new Intl.DateTimeFormat('pt-BR', {
+    weekday: 'long',
+    day: '2-digit',
+    month: 'long',
+  }).format(new Date());
+  readonly greeting = new Date().getHours() < 12 ? 'Bom dia' : new Date().getHours() < 18 ? 'Boa tarde' : 'Boa noite';
 
   notify(message: string): void {
     this.notification.show(message);

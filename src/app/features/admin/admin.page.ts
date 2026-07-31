@@ -15,6 +15,17 @@ export class AdminPage {
 
   readonly weeklyMovement = this.adminApi.getWeeklyMovement();
 
+  exportReport(): void {
+    const rows = ['Dia,Agendamentos', ...this.weeklyMovement.map((item) => `${item.label},${item.value}`)];
+    const url = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'movimento-semanal-quidute.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+    this.notification.show('Relatório exportado em CSV.');
+  }
+
   notify(message: string): void {
     this.notification.show(message);
   }

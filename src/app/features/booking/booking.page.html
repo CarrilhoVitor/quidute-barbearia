@@ -1,62 +1,147 @@
 <section class="booking-page view-enter">
-  <div class="page-intro">
-    <a mat-button routerLink="/inicio"><mat-icon>arrow_back</mat-icon> Voltar</a>
-    <p class="eyebrow"><span></span> Agendamento</p>
-    <h1>Reserve seu momento</h1>
-    <p>Rápido, simples e sem ligações.</p>
+  <div class="booking-topline">
+    <a mat-button routerLink="/inicio"><mat-icon>arrow_back</mat-icon> Sair</a>
+    <span>Agendamento online</span>
   </div>
-  <div class="booking-shell">
-    <div class="step-header">
-      <div><b>0{{ flow.step() }}</b><span>de 03</span></div>
-      <div class="step-copy">
-        <strong>{{ flow.step() === 1 ? 'Escolha o serviço' : flow.step() === 2 ? 'Data e horário' : 'Confirme os dados' }}</strong>
-        <small>{{ flow.step() === 1 ? 'O que vamos fazer hoje?' : flow.step() === 2 ? 'Quando fica melhor para você?' : 'Confira antes de reservar' }}</small>
+
+  <div class="booking-shell simple-flow">
+    @if (!bookingComplete) {
+      <div class="flow-progress">
+        <span>Etapa {{ flow.step() }} de 5</span>
+        <mat-progress-bar mode="determinate" [value]="flow.progress()" />
       </div>
-    </div>
-    <mat-progress-bar mode="determinate" [value]="flow.progress()" />
+    }
 
     <div class="step-content" [attr.data-step]="flow.step()">
-      @if (flow.step() === 1) {
-        <div class="booking-services">
-          @for (service of services; track service.id) {
-            <button type="button" (click)="chooseService(service)">
-              <span class="service-icon"><mat-icon>{{ service.icon }}</mat-icon></span>
-              <span><strong>{{ service.name }}</strong><small>{{ service.duration }} min · {{ service.description }}</small></span>
-              <b>{{ currency(service.price) }}</b><mat-icon>chevron_right</mat-icon>
+      @if (bookingComplete) {
+        <div class="booking-success" role="status" aria-live="polite">
+          <span class="success-animation"><mat-icon>check</mat-icon></span>
+          <p class="success-eyebrow">Agendamento confirmado</p>
+          <h1>Seu horário está reservado!</h1>
+          <p>Pronto, {{ customerName }}. Agora é só chegar alguns minutos antes.</p>
+
+          <div class="success-ticket">
+            <div class="ticket-barber">
+              <img [src]="flow.selectedBarber()?.image" alt="" />
+              <span><small>Atendimento com</small><strong>{{ flow.selectedBarber()?.name }}</strong></span>
+            </div>
+            <div><small>Data</small><strong>{{ selectedDateLabel }}</strong></div>
+            <div><small>Horário</small><strong>{{ flow.selectedTime() }}</strong></div>
+            <div><small>Serviço</small><strong>{{ flow.selectedService()?.name }}</strong></div>
+          </div>
+
+          <div class="success-actions">
+            <a mat-flat-button class="primary-button" routerLink="/minhas-reservas">Ver minhas reservas</a>
+            <button mat-button type="button" (click)="startAnotherBooking()">Fazer outro agendamento</button>
+          </div>
+          <small class="success-demo-note">Esta é uma confirmação demonstrativa salva neste navegador.</small>
+        </div>
+      } @else if (flow.step() === 1) {
+        <header class="choice-heading">
+          <span class="step-icon"><mat-icon>calendar_today</mat-icon></span>
+          <h1>Qual dia fica melhor?</h1>
+          <p>Escolha uma data para ver a equipe disponível.</p>
+        </header>
+        <div class="date-choice-grid">
+          @for (date of dates; track date.value) {
+            <button type="button" (click)="flow.selectDate(date.value)">
+              <small>{{ date.weekday }}</small>
+              <strong>{{ date.day }}</strong>
+              <span>{{ date.month }}</span>
             </button>
           }
         </div>
       }
-      @if (flow.step() === 2) {
-        <div class="schedule-picker">
-          <h3>Selecione o dia</h3>
-          <div class="date-row">
-            @for (date of dates; track date) {
-              <button [class.selected]="flow.selectedDate() === date" (click)="flow.selectedDate.set(date)">{{ date }}</button>
-            }
-          </div>
-          <h3>Horários disponíveis</h3>
-          <div class="time-grid">
-            @for (time of times; track time) {
-              <button (click)="flow.selectTime(time)">{{ time }}</button>
-            }
-          </div>
-          <button mat-button class="back-step" (click)="flow.previousStep()"><mat-icon>arrow_back</mat-icon> Alterar serviço</button>
+
+      @else if (flow.step() === 2) {
+        <header class="choice-heading">
+          <span class="step-icon"><mat-icon>person</mat-icon></span>
+          <h1>Escolha seu barbeiro</h1>
+          <p>{{ selectedDateLabel }} · os indisponíveis aparecem desativados.</p>
+        </header>
+        <div class="barber-choice-grid">
+          @for (barber of barbers; track barber.id) {
+            <button
+              type="button"
+              [class.unavailable]="!isBarberAvailable(barber)"
+              [disabled]="!isBarberAvailable(barber)"
+              (click)="chooseBarber(barber)"
+            >
+              <span class="barber-photo"><img [src]="barber.image" [alt]="'Foto de ' + barber.name" /></span>
+              <strong>{{ barber.name }}</strong>
+              <small>{{ isBarberAvailable(barber) ? barber.specialty : 'Indisponível nesta data' }}</small>
+              @if (isBarberAvailable(barber)) {
+                <span class="available-label"><mat-icon>check_circle</mat-icon> Disponível</span>
+              }
+            </button>
+          }
         </div>
       }
-      @if (flow.step() === 3) {
-        <div class="confirmation">
-          <div class="success-mark"><mat-icon>done</mat-icon></div>
-          <h2>Está tudo certo?</h2>
-          <div class="summary-card">
-            <div><mat-icon>content_cut</mat-icon><span><small>Serviço</small><strong>{{ flow.selectedService()?.name }}</strong></span></div>
-            <div><mat-icon>calendar_today</mat-icon><span><small>Data e horário</small><strong>{{ flow.selectedDate() }} às {{ flow.selectedTime() }}</strong></span></div>
-            <div><mat-icon>payments</mat-icon><span><small>Valor</small><strong>{{ currency(flow.selectedService()?.price || 0) }}</strong></span></div>
-          </div>
-          <button mat-flat-button class="primary-button confirm-button" (click)="confirmBooking()">Confirmar reserva <mat-icon>check</mat-icon></button>
-          <button mat-button (click)="flow.previousStep()">Voltar e alterar</button>
+
+      @else if (flow.step() === 3) {
+        <header class="choice-heading">
+          <span class="selected-barber-mini"><img [src]="flow.selectedBarber()?.image" alt="" /></span>
+          <h1>Escolha o horário</h1>
+          <p>{{ flow.selectedBarber()?.name }} · {{ selectedDateLabel }}</p>
+        </header>
+        <div class="time-choice-grid">
+          @for (slot of timeSlots; track slot.time) {
+            <button type="button" [class.occupied]="slot.occupied" [disabled]="slot.occupied" (click)="flow.selectTime(slot.time)">
+              <strong>{{ slot.time }}</strong>
+              @if (slot.occupied) { <small>Ocupado</small> }
+            </button>
+          }
         </div>
+      }
+
+      @else if (flow.step() === 4) {
+        <header class="choice-heading">
+          <span class="step-icon"><mat-icon>content_cut</mat-icon></span>
+          <h1>O que você deseja fazer?</h1>
+          <p>Escolha um serviço para continuar.</p>
+        </header>
+        <div class="service-choice-list">
+          @for (service of services; track service.id) {
+            <button type="button" (click)="flow.selectService(service)">
+              <span class="service-icon"><mat-icon>{{ service.icon }}</mat-icon></span>
+              <span><strong>{{ service.name }}</strong><small>{{ service.duration }} min</small></span>
+              <b>{{ currency(service.price) }}</b>
+              <mat-icon>chevron_right</mat-icon>
+            </button>
+          }
+        </div>
+      }
+
+      @else if (flow.step() === 5) {
+        <header class="choice-heading compact">
+          <span class="step-icon"><mat-icon>done</mat-icon></span>
+          <h1>Confirme seu horário</h1>
+          <p>Confira os dados antes de reservar.</p>
+        </header>
+        <div class="final-summary">
+          <div class="summary-barber">
+            <img [src]="flow.selectedBarber()?.image" alt="" />
+            <span><small>Profissional</small><strong>{{ flow.selectedBarber()?.name }}</strong></span>
+          </div>
+          <div><mat-icon>calendar_today</mat-icon><span><small>Data</small><strong>{{ selectedDateLabel }}</strong></span></div>
+          <div><mat-icon>schedule</mat-icon><span><small>Horário</small><strong>{{ flow.selectedTime() }}</strong></span></div>
+          <div><mat-icon>content_cut</mat-icon><span><small>Serviço</small><strong>{{ flow.selectedService()?.name }}</strong></span></div>
+          <div><mat-icon>payments</mat-icon><span><small>Valor</small><strong>{{ currency(flow.selectedService()?.price || 0) }}</strong></span></div>
+        </div>
+        <div class="customer-fields">
+          <label>Seu nome<input type="text" [(ngModel)]="customerName" autocomplete="name" minlength="3" placeholder="Digite seu nome" /></label>
+          <label>WhatsApp<input type="tel" [(ngModel)]="customerPhone" (keydown)="allowOnlyNumbers($event)" (ngModelChange)="formatPhone($event)" autocomplete="tel" inputmode="numeric" maxlength="15" placeholder="(00) 00000-0000" /></label>
+        </div>
+        <p class="demo-note"><mat-icon>info</mat-icon> Demonstração: a reserva ficará salva apenas neste navegador.</p>
+        <button mat-flat-button class="primary-button confirm-button" [disabled]="submitting" (click)="confirmBooking()">
+          {{ submitting ? 'Reservando...' : 'Confirmar agendamento' }}
+          <mat-icon>{{ submitting ? 'hourglass_top' : 'check' }}</mat-icon>
+        </button>
       }
     </div>
+
+    @if (flow.step() > 1 && !bookingComplete) {
+      <button mat-button class="flow-back" (click)="flow.previousStep()"><mat-icon>arrow_back</mat-icon> Voltar</button>
+    }
   </div>
 </section>

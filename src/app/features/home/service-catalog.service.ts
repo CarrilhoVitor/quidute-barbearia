@@ -8,7 +8,7 @@ export class ServiceCatalogService {
     return [
       { id: 'corte-tradicional', name: 'Corte tradicional', description: 'Tesoura e máquina com acabamento', duration: 45, price: 55, icon: 'content_cut' },
       { id: 'barba-completa', name: 'Barba completa', description: 'Toalha quente, navalha e hidratação', duration: 35, price: 40, icon: 'face_3' },
-      { id: 'corte-barba', name: 'Corte + barba', description: 'Experiência completa Oudute', duration: 75, price: 85, icon: 'auto_awesome' },
+      { id: 'corte-barba', name: 'Corte + barba', description: 'Experiência completa Quidute', duration: 75, price: 85, icon: 'auto_awesome' },
       { id: 'pezinho', name: 'Pezinho', description: 'Contorno e acabamento rápido', duration: 20, price: 25, icon: 'electric_bolt' },
     ];
   }

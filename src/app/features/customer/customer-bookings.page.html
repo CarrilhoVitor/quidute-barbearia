@@ -1,0 +1,66 @@
+<section class="customer-bookings-page view-enter">
+  <div class="customer-bookings-heading">
+    <div>
+      <p class="eyebrow"><span></span> Área do cliente</p>
+      <h1>Minhas reservas</h1>
+      <p>Consulte, reagende ou cancele seus horários.</p>
+    </div>
+    <a mat-flat-button class="primary-button" routerLink="/agendar"><mat-icon>add</mat-icon> Novo agendamento</a>
+  </div>
+
+  @if (bookings().length === 0) {
+    <div class="empty-bookings">
+      <span><mat-icon>calendar_month</mat-icon></span>
+      <h2>Nenhuma reserva por aqui</h2>
+      <p>Quando você fizer um agendamento, ele aparecerá nesta página.</p>
+      <a mat-flat-button class="primary-button" routerLink="/agendar">Agendar agora</a>
+    </div>
+  } @else {
+    <div class="customer-booking-list">
+      @for (booking of bookings(); track booking.id) {
+        <article class="customer-booking-card" [class.cancelled]="booking.status === 'cancelado'">
+          <div class="booking-date-block">
+            <small>{{ booking.dateLabel }}</small>
+            <strong>{{ booking.time }}</strong>
+          </div>
+          <img [src]="booking.barber.image" [alt]="'Foto de ' + booking.barber.name" />
+          <div class="booking-main-info">
+            <span class="booking-status">{{ booking.status === 'cancelado' ? 'Cancelado' : 'Confirmado' }}</span>
+            <h2>{{ booking.service.name }}</h2>
+            <p>Com {{ booking.barber.name }} · {{ booking.service.duration }} min</p>
+          </div>
+          <strong class="booking-price">R$ {{ booking.service.price }},00</strong>
+          @if (booking.status !== 'cancelado') {
+            <div class="booking-card-actions">
+              <button mat-stroked-button type="button" (click)="startReschedule(booking)"><mat-icon>event_repeat</mat-icon> Reagendar</button>
+              <button mat-button type="button" class="cancel-action" (click)="cancel(booking)">Cancelar</button>
+            </div>
+          }
+
+          @if (editingId() === booking.id) {
+            <div class="reschedule-panel">
+              <div class="reschedule-heading">
+                <div><h3>Escolha o novo horário</h3><p>O profissional será mantido: {{ booking.barber.name }}</p></div>
+                <button mat-icon-button type="button" aria-label="Fechar reagendamento" (click)="closeReschedule()"><mat-icon>close</mat-icon></button>
+              </div>
+              <div class="reschedule-dates">
+                @for (date of dates; track date.value) {
+                  <button type="button" [class.selected]="selectedDate() === date.value" (click)="selectedDate.set(date.value)">{{ date.label }}</button>
+                }
+              </div>
+              <div class="reschedule-times">
+                @for (slot of timeSlots(booking); track slot.time) {
+                  <button type="button" [disabled]="slot.occupied" [class.occupied]="slot.occupied" (click)="reschedule(booking, slot.time)">
+                    <strong>{{ slot.time }}</strong>
+                    @if (slot.occupied) { <small>Ocupado</small> }
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </article>
+      }
+    </div>
+    <p class="local-data-note"><mat-icon>info</mat-icon> Demonstração: são exibidas as reservas salvas neste navegador.</p>
+  }
+</section>

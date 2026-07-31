@@ -1,7 +1,7 @@
 <section class="dashboard-page view-enter">
   <div class="dashboard-heading">
     <div><p class="eyebrow"><span></span> Administração</p><h1>Visão geral</h1><p>Acompanhe a operação da barbearia.</p></div>
-    <button mat-flat-button class="primary-button" (click)="notify('Relatório sendo preparado.')"><mat-icon>download</mat-icon> Exportar relatório</button>
+    <button mat-flat-button class="primary-button" (click)="exportReport()"><mat-icon>download</mat-icon> Exportar relatório</button>
   </div>
   <div class="metric-grid admin-metrics">
     <article><span class="metric-icon"><mat-icon>calendar_month</mat-icon></span><small>Agendamentos</small><strong>148</strong><em>+18% no mês</em></article>
@@ -20,10 +20,10 @@
     </div>
     <aside class="dashboard-panel quick-actions">
       <div class="panel-title"><div><h2>Ações rápidas</h2><p>Gerencie sua operação</p></div></div>
-      <button (click)="notify('Gestão de usuários aberta.')"><mat-icon>manage_accounts</mat-icon><span><strong>Usuários</strong><small>Clientes e permissões</small></span><mat-icon>chevron_right</mat-icon></button>
-      <button (click)="notify('Gestão de barbeiros aberta.')"><mat-icon>badge</mat-icon><span><strong>Barbeiros</strong><small>Equipe e horários</small></span><mat-icon>chevron_right</mat-icon></button>
-      <button (click)="notify('Gestão de serviços aberta.')"><mat-icon>content_cut</mat-icon><span><strong>Serviços</strong><small>Preços e duração</small></span><mat-icon>chevron_right</mat-icon></button>
-      <button (click)="notify('Configurações abertas.')"><mat-icon>tune</mat-icon><span><strong>Configurações</strong><small>Regras do sistema</small></span><mat-icon>chevron_right</mat-icon></button>
+      <button (click)="notify('Prévia: gestão de usuários ainda não implementada.')"><mat-icon>manage_accounts</mat-icon><span><strong>Usuários</strong><small>Clientes e permissões</small></span><mat-icon>chevron_right</mat-icon></button>
+      <button (click)="notify('Prévia: gestão de barbeiros ainda não implementada.')"><mat-icon>badge</mat-icon><span><strong>Barbeiros</strong><small>Equipe e horários</small></span><mat-icon>chevron_right</mat-icon></button>
+      <button (click)="notify('Prévia: gestão de serviços ainda não implementada.')"><mat-icon>content_cut</mat-icon><span><strong>Serviços</strong><small>Preços e duração</small></span><mat-icon>chevron_right</mat-icon></button>
+      <button (click)="notify('Prévia: configurações ainda não implementadas.')"><mat-icon>tune</mat-icon><span><strong>Configurações</strong><small>Regras do sistema</small></span><mat-icon>chevron_right</mat-icon></button>
     </aside>
   </div>
 </section>
