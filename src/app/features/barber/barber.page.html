@@ -1,24 +1,66 @@
-<section class="dashboard-page view-enter">
+<section class="dashboard-page barber-dashboard view-enter">
   <div class="dashboard-heading">
-    <div><p class="eyebrow"><span></span> Área do barbeiro</p><h1>{{ greeting }}, Diego.</h1><p>Confira como está o seu dia.</p></div>
-    <button mat-flat-button class="primary-button" (click)="notify('Prévia: o bloqueio de horários ainda não foi implementado.')"><mat-icon>block</mat-icon> Bloquear horário</button>
+    <div><p class="eyebrow"><span></span> Área do barbeiro</p><h1>Sua agenda, Diego.</h1><p>Atendimentos, disponibilidade e serviços em um só lugar.</p></div>
+    <div class="barber-heading-actions"><button mat-stroked-button (click)="show('services')"><mat-icon>content_cut</mat-icon> Meus serviços</button><button mat-flat-button class="primary-button" (click)="show('block')"><mat-icon>block</mat-icon> Bloquear horários</button></div>
   </div>
+
+  <nav class="barber-date-strip" aria-label="Dias da agenda">
+    @for (date of dates; track date.value) { <button type="button" [class.selected]="selectedDate() === date.value" (click)="chooseDate(date.value)">{{ date.label }}</button> }
+  </nav>
+
   <div class="metric-grid barber-metrics">
-    <article><span class="metric-icon"><mat-icon>today</mat-icon></span><small>Agendamentos hoje</small><strong>8</strong><em>2 horários livres</em></article>
-    <article><span class="metric-icon"><mat-icon>payments</mat-icon></span><small>Faturamento previsto</small><strong>R$ 485</strong><em>+12% esta semana</em></article>
-    <article><span class="metric-icon"><mat-icon>schedule</mat-icon></span><small>Próximo cliente</small><strong>09:00</strong><em>Rafael Lima</em></article>
+    <article><span class="metric-icon"><mat-icon>today</mat-icon></span><small>Agendamentos</small><strong>{{ activeAppointments().length }}</strong><em>na data selecionada</em></article>
+    <article><span class="metric-icon"><mat-icon>event_busy</mat-icon></span><small>Horários bloqueados</small><strong>{{ blockedTimes().length }}</strong><em>na data selecionada</em></article>
+    <article><span class="metric-icon"><mat-icon>schedule</mat-icon></span><small>Próximo cliente</small><strong>{{ activeAppointments()[0]?.time || 'Livre' }}</strong><em>{{ activeAppointments()[0]?.customer?.name || 'Nenhum atendimento' }}</em></article>
   </div>
+
   <div class="dashboard-panel">
-    <div class="panel-title"><div><h2>Agenda de hoje</h2><p>{{ todayLabel }}</p></div><button mat-button (click)="notify('Prévia: a visualização mensal ainda não foi implementada.')"><mat-icon>calendar_month</mat-icon> Ver calendário</button></div>
-    <div class="appointment-list">
-      @for (item of appointments; track item.time) {
-        <article>
-          <time>{{ item.time }}</time><span class="avatar">{{ item.initials }}</span>
-          <div><strong>{{ item.customer }}</strong><small>{{ item.service }}</small></div>
-          <span class="status" [class.waiting]="item.status === 'aguardando'">{{ item.status }}</span>
-          <button mat-icon-button aria-label="Mais opções" (click)="notify('Prévia: as ações do agendamento ainda não foram implementadas.')"><mat-icon>more_horiz</mat-icon></button>
+    <div class="panel-title"><div><h2>Agenda do dia</h2><p>Clique no cliente para ver os detalhes e gerenciar.</p></div><span class="sync-badge"><mat-icon>sync</mat-icon> Sincronizada com clientes</span></div>
+    <div class="appointment-list barber-appointment-list">
+      @for (item of appointments(); track item.id) {
+        <article [class.cancelled]="item.status === 'cancelado'" [class.completed]="item.status === 'concluido'" (click)="open(item)">
+          <time>{{ item.time }}</time><span class="avatar">{{ item.customer.name.slice(0, 2).toUpperCase() }}</span>
+          <div><strong>{{ item.customer.name }}</strong><small>{{ item.service.name }} · {{ item.service.duration }} min</small></div>
+          <span class="status" [class.waiting]="item.status === 'cancelado'">{{ item.status === 'concluido' ? 'concluído' : item.status }}</span>
+          <button mat-icon-button aria-label="Gerenciar agendamento" (click)="$event.stopPropagation(); open(item)"><mat-icon>chevron_right</mat-icon></button>
         </article>
-      }
+      } @empty { <div class="barber-empty"><mat-icon>event_available</mat-icon><strong>Dia livre</strong><span>Nenhum agendamento para esta data.</span></div> }
     </div>
   </div>
+
+  @if (panel()) {
+    <div class="barber-modal-backdrop" (click)="closePanel()">
+      <section class="barber-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <button mat-icon-button class="modal-close" aria-label="Fechar" (click)="closePanel()"><mat-icon>close</mat-icon></button>
+
+        @if (panel() === 'details' && selected(); as item) {
+          <p class="eyebrow"><span></span> Detalhes do cliente</p><h2>{{ item.customer.name }}</h2>
+          <div class="client-detail-grid"><div><mat-icon>phone</mat-icon><span><small>Telefone / WhatsApp</small><strong>{{ item.customer.phone }}</strong></span></div><div><mat-icon>calendar_today</mat-icon><span><small>Data e horário</small><strong>{{ item.dateLabel }} · {{ item.time }}</strong></span></div><div><mat-icon>content_cut</mat-icon><span><small>Serviço</small><strong>{{ item.service.name }} · {{ currency(item.service.price) }}</strong></span></div><div><mat-icon>timer</mat-icon><span><small>Duração estimada</small><strong>{{ item.service.duration }} minutos</strong></span></div></div>
+          <a mat-stroked-button [href]="phoneHref(item.customer.phone)" target="_blank" rel="noopener"><mat-icon>chat</mat-icon> Conversar no WhatsApp</a>
+          @if (item.status !== 'cancelado' && item.status !== 'concluido') {
+            <div class="management-actions"><button mat-flat-button class="primary-button" (click)="complete(item)"><mat-icon>done_all</mat-icon> Marcar como concluído</button><button mat-stroked-button (click)="remind(item)"><mat-icon>notifications_active</mat-icon> Enviar lembrete</button><button mat-stroked-button (click)="show('reschedule')"><mat-icon>event_repeat</mat-icon> Reagendar</button><button mat-button class="danger-action" (click)="cancel(item)"><mat-icon>event_busy</mat-icon> Cancelar</button></div>
+          }
+        }
+
+        @if (panel() === 'reschedule') {
+          <p class="eyebrow"><span></span> Reagendar</p><h2>Novo dia e horário</h2><p class="modal-copy">A alteração aparecerá também em “Minhas reservas” do cliente.</p>
+          <div class="modal-date-grid">@for (date of dates; track date.value) { <button [class.selected]="selectedDate() === date.value" (click)="chooseModalDate(date.value)">{{ date.label }}</button> }</div>
+          <div class="modal-time-grid">@for (time of times; track time) { <button [disabled]="unavailable(time)" [class.occupied]="unavailable(time)" (click)="reschedule(time)">{{ time }} @if (unavailable(time)) { <small>Ocupado</small> }</button> }</div>
+        }
+
+        @if (panel() === 'block') {
+          <p class="eyebrow"><span></span> Disponibilidade</p><h2>Bloquear datas e horários</h2><p class="modal-copy">Horários bloqueados ficam indisponíveis imediatamente no agendamento do cliente. Clique novamente para liberar.</p>
+          <div class="modal-date-grid">@for (date of dates; track date.value) { <button [class.selected]="selectedDate() === date.value" (click)="chooseModalDate(date.value)">{{ date.label }}</button> }</div>
+          <div class="modal-time-grid block-grid">@for (time of times; track time) { <button [class.blocked]="blockedTimes().includes(time)" [disabled]="!blockedTimes().includes(time) && (isScheduled(time) || unavailable(time))" (click)="toggleBlock(time)"><mat-icon>{{ blockedTimes().includes(time) ? 'lock' : 'lock_open' }}</mat-icon>{{ time }} @if (isScheduled(time) || (unavailable(time) && !blockedTimes().includes(time))) { <small>Agendado</small> }</button> }</div>
+        }
+
+        @if (panel() === 'services') {
+          <p class="eyebrow"><span></span> Catálogo</p><h2>Gerenciar meus serviços</h2><p class="modal-copy">As mudanças são refletidas na etapa de serviços do fluxo do cliente.</p>
+          <div class="service-manager"><div class="managed-service-list">@for (service of services(); track service.id) { <article><span><strong>{{ service.name }}</strong><small>{{ service.duration }} min · {{ currency(service.price) }}</small></span><button mat-icon-button aria-label="Editar serviço" (click)="editService(service)"><mat-icon>edit</mat-icon></button><button mat-icon-button class="danger-action" aria-label="Remover serviço" (click)="removeService(service)"><mat-icon>delete</mat-icon></button></article> }</div>
+            <form class="service-form" (ngSubmit)="saveService()"><h3>{{ editingService.id ? 'Editar serviço' : 'Novo serviço' }}</h3><label>Nome<input name="name" [(ngModel)]="editingService.name" placeholder="Ex.: Corte degradê" /></label><label>Descrição<input name="description" [(ngModel)]="editingService.description" placeholder="Descreva o atendimento" /></label><div><label>Duração (min)<input name="duration" type="number" min="5" step="5" [(ngModel)]="editingService.duration" /></label><label>Preço (R$)<input name="price" type="number" min="0" step="1" [(ngModel)]="editingService.price" /></label></div><button mat-flat-button class="primary-button" type="submit"><mat-icon>save</mat-icon> Salvar serviço</button></form>
+          </div>
+        }
+      </section>
+    </div>
+  }
 </section>

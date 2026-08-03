@@ -5,11 +5,12 @@ import { BookingRequest } from '../../core/models/booking.model';
 @Injectable({ providedIn: 'root' })
 export class BookingApiService {
   private readonly storageKey = 'quidute-demo-bookings';
+  private readonly blockedKey = 'quidute-blocked-slots';
 
   // Persistência local para a demonstração. A interface permanece pronta para uma futura API HTTP.
   create(request: BookingRequest): Observable<BookingRequest> {
     const bookings = this.readBookings();
-    const hasConflict = bookings.some(
+    const hasConflict = this.isBlocked(request.date, request.barber.id, request.time) || bookings.some(
       (booking) =>
         booking.barber?.id === request.barber.id &&
         booking.date === request.date &&
@@ -57,6 +58,23 @@ export class BookingApiService {
       .map((booking) => booking.time);
   }
 
+  getUnavailableTimes(date: string, barberId: string, ignoredBookingId?: string): readonly string[] {
+    return [...new Set([...this.getBookedTimes(date, barberId, ignoredBookingId), ...this.getBlockedTimes(date, barberId)])];
+  }
+
+  getBlockedTimes(date: string, barberId: string): readonly string[] {
+    return this.readBlocked().filter((slot) => slot.date === date && slot.barberId === barberId).map((slot) => slot.time);
+  }
+
+  setBlocked(date: string, barberId: string, time: string, blocked: boolean): void {
+    const slots = this.readBlocked().filter((slot) => !(slot.date === date && slot.barberId === barberId && slot.time === time));
+    localStorage.setItem(this.blockedKey, JSON.stringify(blocked ? [...slots, { date, barberId, time }] : slots));
+  }
+
+  complete(id: string): void {
+    this.saveBookings(this.readBookings().map((booking) => booking.id === id ? { ...booking, status: 'concluido' as const } : booking));
+  }
+
   cancel(id: string): void {
     this.saveBookings(
       this.readBookings().map((booking) =>
@@ -68,7 +86,7 @@ export class BookingApiService {
   reschedule(id: string, date: string, dateLabel: string, time: string): boolean {
     const bookings = this.readBookings();
     const current = bookings.find((booking) => booking.id === id);
-    if (!current?.barber || this.getBookedTimes(date, current.barber.id, id).includes(time)) {
+    if (!current?.barber || this.getUnavailableTimes(date, current.barber.id, id).includes(time)) {
       return false;
     }
 
@@ -78,6 +96,17 @@ export class BookingApiService {
       ),
     );
     return true;
+  }
+
+  private isBlocked(date: string, barberId: string, time: string): boolean {
+    return this.getBlockedTimes(date, barberId).includes(time);
+  }
+
+  private readBlocked(): { date: string; barberId: string; time: string }[] {
+    try {
+      const stored = JSON.parse(localStorage.getItem(this.blockedKey) ?? '[]') as unknown;
+      return Array.isArray(stored) ? stored as { date: string; barberId: string; time: string }[] : [];
+    } catch { return []; }
   }
 
   private readBookings(): BookingRequest[] {

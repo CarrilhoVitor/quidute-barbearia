@@ -61,7 +61,7 @@ export class CustomerBookingsPage {
   timeSlots(booking: BookingRequest): readonly { time: string; occupied: boolean }[] {
     const date = this.selectedDate();
     const barberId = booking.barber?.id ?? '';
-    const bookedTimes = this.bookingApi.getBookedTimes(date, barberId, booking.id);
+    const bookedTimes = this.bookingApi.getUnavailableTimes(date, barberId, booking.id);
     return this.buildTimes().map((time, index) => ({
       time,
       occupied: (index + this.dateOffset(date)) % 4 === 0 || bookedTimes.includes(time),

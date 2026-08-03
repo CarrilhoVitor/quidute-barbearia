@@ -9,6 +9,8 @@ html {
   scroll-behavior: smooth;
 }
 * { box-sizing: border-box; }
+html, body { max-width: 100%; overflow-x: clip; }
+img { max-width: 100%; }
 html, body { min-height: 100%; }
 body { margin: 0; font-family: Inter, Roboto, "Helvetica Neue", sans-serif; background: #f4f0e8; color: #0b1014; }
 .mat-mdc-progress-bar { --mdc-linear-progress-active-indicator-color: #c5a77a; --mdc-linear-progress-track-color: #eee8de; }

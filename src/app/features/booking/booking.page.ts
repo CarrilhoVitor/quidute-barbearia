@@ -56,7 +56,7 @@ export class BookingPage {
     const barberIndex = this.barbers.findIndex((barber) => barber.id === this.flow.selectedBarber()?.id);
     const dateIndex = this.dates.findIndex((date) => date.value === this.flow.selectedDate());
     const barberId = this.flow.selectedBarber()?.id ?? '';
-    const bookedTimes = this.bookingApi.getBookedTimes(this.flow.selectedDate(), barberId);
+    const bookedTimes = this.bookingApi.getUnavailableTimes(this.flow.selectedDate(), barberId);
     const allTimes = this.buildTimes('09:00', '18:00');
     return allTimes.map((time, index) => ({
       time,

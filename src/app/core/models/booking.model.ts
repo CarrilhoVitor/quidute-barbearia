@@ -8,7 +8,7 @@ export interface BookingRequest {
   date: string;
   dateLabel: string;
   time: string;
-  status?: 'confirmado' | 'cancelado';
+  status?: 'confirmado' | 'cancelado' | 'concluido';
   createdAt?: string;
   customer: {
     name: string;
