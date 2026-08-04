@@ -8,6 +8,7 @@ import { finalize } from 'rxjs';
 import { Barber } from '../../core/models/barber.model';
 import { BarberService } from '../../core/models/service.model';
 import { NotificationService } from '../../core/services/notification.service';
+import { BarberCatalogService } from '../../core/services/barber-catalog.service';
 import { formatCurrency } from '../../core/utils/currency';
 import { ServiceCatalogService } from '../home/service-catalog.service';
 import { BookingApiService } from './booking-api.service';
@@ -35,17 +36,12 @@ export class BookingPage {
   private readonly catalog = inject(ServiceCatalogService);
   private readonly bookingApi = inject(BookingApiService);
   private readonly notification = inject(NotificationService);
+  private readonly barberCatalog = inject(BarberCatalogService);
 
   readonly flow = inject(BookingFlowService);
   readonly services = this.catalog.getServices();
   readonly dates = this.buildDates();
-  readonly barbers: readonly Barber[] = [
-    { id: 'diego', name: 'Diego', specialty: 'Cortes clássicos', image: 'assets/barbers/barber-1.webp' },
-    { id: 'lucas', name: 'Lucas', specialty: 'Barba e acabamento', image: 'assets/barbers/barber-2.webp' },
-    { id: 'rafael', name: 'Rafael', specialty: 'Cortes modernos', image: 'assets/barbers/barber-3.webp' },
-    { id: 'andre', name: 'André', specialty: 'Visagismo', image: 'assets/barbers/barber-4.webp' },
-    { id: 'marcos', name: 'Marcos', specialty: 'Corte e barba', image: 'assets/barbers/barber-5.webp' },
-  ];
+  readonly barbers: readonly Barber[] = this.barberCatalog.getActive();
   readonly currency = formatCurrency;
   customerName = '';
   customerPhone = '';

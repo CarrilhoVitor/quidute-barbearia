@@ -1,7 +1,7 @@
 <section class="dashboard-page view-enter">
   <div class="dashboard-heading">
     <div><p class="eyebrow"><span></span> Administração</p><h1>Visão geral</h1><p>Acompanhe a operação da barbearia.</p></div>
-    <button mat-flat-button class="primary-button" (click)="exportReport()"><mat-icon>download</mat-icon> Exportar relatório</button>
+    <button mat-flat-button class="primary-button" matTooltip="Baixar os agendamentos da semana em arquivo CSV" (click)="exportReport()"><mat-icon>download</mat-icon> Exportar relatório</button>
   </div>
   <div class="metric-grid admin-metrics">
     <article><span class="metric-icon"><mat-icon>calendar_month</mat-icon></span><small>Agendamentos</small><strong>148</strong><em>+18% no mês</em></article>
@@ -11,19 +11,93 @@
   </div>
   <div class="admin-layout">
     <div class="dashboard-panel chart-panel">
-      <div class="panel-title"><div><h2>Movimento da semana</h2><p>Agendamentos por dia</p></div><button mat-button>Esta semana <mat-icon>expand_more</mat-icon></button></div>
-      <div class="chart" aria-label="Gráfico de agendamentos">
-        @for (bar of weeklyMovement; track bar.label; let index = $index) {
-          <div><span [style.height.%]="bar.value"></span><small>{{ bar.label }}</small></div>
-        }
+      <div class="panel-title chart-title">
+        <div><h2>Movimento da semana</h2><p>Agendamentos confirmados por dia</p></div>
+        <div class="chart-legend" aria-label="Legenda do gráfico">
+          <span><i class="current"></i>Esta semana</span>
+          <span><i class="previous"></i>Semana anterior</span>
+        </div>
+      </div>
+      <div class="chart-summary">
+        <div><small>Total da semana</small><strong>{{ weeklyTotal }}</strong><em><mat-icon>trending_up</mat-icon> {{ weeklyGrowth }}%</em></div>
+        <div><small>Média diária</small><strong>{{ dailyAverage }}</strong><span>agendamentos</span></div>
+        <div><small>Maior movimento</small><strong>{{ peakDay.label }}</strong><span>{{ peakDay.value }} horários</span></div>
+      </div>
+      <div class="advanced-chart" role="img" aria-label="Comparativo de agendamentos desta semana e da semana anterior">
+        <div class="chart-scale" aria-hidden="true">
+          @for (tick of chartScale; track tick) { <span>{{ tick }}</span> }
+        </div>
+        <div class="chart-plot">
+          <div class="chart-grid" aria-hidden="true">@for (tick of chartScale; track tick) { <i></i> }</div>
+          <div class="chart-bars">
+            @for (bar of weeklyMovement; track bar.label) {
+              <div class="chart-column" [attr.aria-label]="bar.label + ': ' + bar.value + ' agendamentos; semana anterior: ' + bar.previousValue">
+                <div class="bar-pair">
+                  <span class="chart-bar previous" [style.height.%]="chartHeight(bar.previousValue)" [attr.data-value]="bar.previousValue"></span>
+                  <span class="chart-bar current" [class.peak]="bar.label === peakDay.label" [style.height.%]="chartHeight(bar.value)" [attr.data-value]="bar.value"></span>
+                </div>
+                <small>{{ bar.label }}</small>
+              </div>
+            }
+          </div>
+        </div>
       </div>
     </div>
     <aside class="dashboard-panel quick-actions">
       <div class="panel-title"><div><h2>Ações rápidas</h2><p>Gerencie sua operação</p></div></div>
-      <button (click)="notify('Prévia: gestão de usuários ainda não implementada.')"><mat-icon>manage_accounts</mat-icon><span><strong>Usuários</strong><small>Clientes e permissões</small></span><mat-icon>chevron_right</mat-icon></button>
-      <button (click)="notify('Prévia: gestão de barbeiros ainda não implementada.')"><mat-icon>badge</mat-icon><span><strong>Barbeiros</strong><small>Equipe e horários</small></span><mat-icon>chevron_right</mat-icon></button>
-      <button (click)="notify('Prévia: gestão de serviços ainda não implementada.')"><mat-icon>content_cut</mat-icon><span><strong>Serviços</strong><small>Preços e duração</small></span><mat-icon>chevron_right</mat-icon></button>
-      <button (click)="notify('Prévia: configurações ainda não implementadas.')"><mat-icon>tune</mat-icon><span><strong>Configurações</strong><small>Regras do sistema</small></span><mat-icon>chevron_right</mat-icon></button>
+      <button matTooltip="Gerenciar clientes, usuários e permissões de acesso" matTooltipPosition="left" (click)="notify('Prévia: gestão de usuários ainda não implementada.')"><mat-icon>manage_accounts</mat-icon><span><strong>Usuários</strong><small>Clientes e permissões</small></span><mat-icon>chevron_right</mat-icon></button>
+      <button matTooltip="Cadastrar, editar e controlar a disponibilidade da equipe" matTooltipPosition="left" (click)="openBarberManager()"><mat-icon>badge</mat-icon><span><strong>Barbeiros</strong><small>Equipe e horários</small></span><mat-icon>chevron_right</mat-icon></button>
+      <button matTooltip="Configurar serviços, preços e duração dos atendimentos" matTooltipPosition="left" (click)="notify('Prévia: gestão de serviços ainda não implementada.')"><mat-icon>content_cut</mat-icon><span><strong>Serviços</strong><small>Preços e duração</small></span><mat-icon>chevron_right</mat-icon></button>
+      <button matTooltip="Alterar horários, regras e preferências da barbearia" matTooltipPosition="left" (click)="notify('Prévia: configurações ainda não implementadas.')"><mat-icon>tune</mat-icon><span><strong>Configurações</strong><small>Regras do sistema</small></span><mat-icon>chevron_right</mat-icon></button>
     </aside>
   </div>
+
+  @if (barberManagerOpen) {
+    <div class="barber-manager-backdrop" (click)="closeBarberManager()">
+      <section class="barber-manager" role="dialog" aria-modal="true" aria-labelledby="barber-manager-title" (click)="$event.stopPropagation()">
+        <header class="manager-heading">
+          <div><p class="eyebrow"><span></span> Equipe</p><h2 id="barber-manager-title">Gestão de barbeiros</h2><p>Cadastre profissionais e controle quem aparece nos agendamentos.</p></div>
+          <button mat-icon-button aria-label="Fechar gestão de barbeiros" matTooltip="Fechar" (click)="closeBarberManager()"><mat-icon>close</mat-icon></button>
+        </header>
+
+        <div class="manager-toolbar">
+          <label><mat-icon>search</mat-icon><input type="search" placeholder="Buscar por nome ou especialidade" [ngModel]="barberSearch()" (ngModelChange)="barberSearch.set($event)" /></label>
+          <button mat-flat-button class="primary-button" matTooltip="Abrir o formulário para cadastrar um profissional" (click)="newBarber()"><mat-icon>person_add</mat-icon> Novo barbeiro</button>
+        </div>
+
+        <div class="barber-management-list">
+          @for (barber of filteredBarbers(); track barber.id) {
+            <article [class.inactive]="!barber.active">
+              <img [src]="barber.image" [alt]="'Foto de ' + barber.name" />
+              <div class="barber-info"><strong>{{ barber.name }}</strong><small>{{ barber.specialty }}</small><span><mat-icon>schedule</mat-icon>{{ barber.workStart }}–{{ barber.workEnd }}</span></div>
+              <span class="barber-status" [class.off]="!barber.active">{{ barber.active ? 'Ativo' : 'Inativo' }}</span>
+              <div class="barber-row-actions">
+                <button mat-icon-button [attr.aria-label]="'Editar ' + barber.name" matTooltip="Editar dados e jornada" (click)="editBarber(barber)"><mat-icon>edit</mat-icon></button>
+                <button mat-icon-button [attr.aria-label]="(barber.active ? 'Desativar ' : 'Ativar ') + barber.name" [matTooltip]="barber.active ? 'Ocultar dos novos agendamentos' : 'Disponibilizar para agendamentos'" (click)="toggleBarber(barber)"><mat-icon>{{ barber.active ? 'person_off' : 'person_check' }}</mat-icon></button>
+                <button mat-icon-button class="remove-barber" [attr.aria-label]="'Remover ' + barber.name" matTooltip="Remover permanentemente da equipe" (click)="removeBarber(barber)"><mat-icon>delete_outline</mat-icon></button>
+              </div>
+            </article>
+          } @empty {
+            <div class="manager-empty"><mat-icon>person_search</mat-icon><p>Nenhum barbeiro encontrado.</p></div>
+          }
+        </div>
+
+        @if (barberFormOpen) {
+          <form class="barber-form" (ngSubmit)="saveBarber()">
+            <div class="form-title"><div><h3>{{ editingBarber.id ? 'Editar barbeiro' : 'Novo barbeiro' }}</h3><p>Informe os dados profissionais e a jornada diária.</p></div><button mat-icon-button type="button" aria-label="Fechar formulário" matTooltip="Fechar formulário" (click)="barberFormOpen = false"><mat-icon>close</mat-icon></button></div>
+            <div class="barber-form-grid">
+              <label>Nome<input name="name" [(ngModel)]="editingBarber.name" placeholder="Nome do profissional" required /></label>
+              <label>Especialidade<input name="specialty" [(ngModel)]="editingBarber.specialty" placeholder="Ex.: Cortes modernos" required /></label>
+              <label>Telefone<input name="phone" type="tel" [(ngModel)]="editingBarber.phone" placeholder="(00) 00000-0000" required /></label>
+              <label>Foto (caminho ou URL)<input name="image" [(ngModel)]="editingBarber.image" placeholder="assets/barbers/barber-1.webp" /></label>
+              <label>Início da jornada<input name="workStart" type="time" [(ngModel)]="editingBarber.workStart" required /></label>
+              <label>Fim da jornada<input name="workEnd" type="time" [(ngModel)]="editingBarber.workEnd" required /></label>
+            </div>
+            <label class="active-check"><input name="active" type="checkbox" [(ngModel)]="editingBarber.active" /> Disponível para novos agendamentos</label>
+            <div class="form-actions"><button mat-button type="button" (click)="barberFormOpen = false">Cancelar</button><button mat-flat-button class="primary-button" type="submit">Salvar barbeiro</button></div>
+          </form>
+        }
+      </section>
+    </div>
+  }
 </section>
