@@ -5,7 +5,7 @@
   </div>
   <div class="metric-grid admin-metrics">
     <article><span class="metric-icon"><mat-icon>calendar_month</mat-icon></span><small>Agendamentos</small><strong>148</strong><em>+18% no mês</em></article>
-    <article><span class="metric-icon"><mat-icon>payments</mat-icon></span><small>Faturamento</small><strong>R$ 9,4 mil</strong><em>+9,2% no mês</em></article>
+    <article><span class="metric-icon"><mat-icon>account_balance_wallet</mat-icon></span><small>Saldo do mês</small><strong>{{ currency(financialBalance()) }}</strong><em>{{ currency(financialIncome()) }} em receitas</em></article>
     <article><span class="metric-icon"><mat-icon>groups</mat-icon></span><small>Clientes ativos</small><strong>326</strong><em>24 novos clientes</em></article>
     <article><span class="metric-icon"><mat-icon>content_cut</mat-icon></span><small>Barbeiros ativos</small><strong>4</strong><em>87% de ocupação</em></article>
   </div>
@@ -45,10 +45,10 @@
     </div>
     <aside class="dashboard-panel quick-actions">
       <div class="panel-title"><div><h2>Ações rápidas</h2><p>Gerencie sua operação</p></div></div>
-      <button matTooltip="Gerenciar clientes, usuários e permissões de acesso" matTooltipPosition="left" (click)="notify('Prévia: gestão de usuários ainda não implementada.')"><mat-icon>manage_accounts</mat-icon><span><strong>Usuários</strong><small>Clientes e permissões</small></span><mat-icon>chevron_right</mat-icon></button>
+      <button matTooltip="Consultar e controlar os agendamentos" matTooltipPosition="left" (click)="openBookingManager()"><mat-icon>event_note</mat-icon><span><strong>Agendamentos</strong><small>{{ confirmedBookings() }} aguardando atendimento</small></span><mat-icon>chevron_right</mat-icon></button>
       <button matTooltip="Cadastrar, editar e controlar a disponibilidade da equipe" matTooltipPosition="left" (click)="openBarberManager()"><mat-icon>badge</mat-icon><span><strong>Barbeiros</strong><small>Equipe e horários</small></span><mat-icon>chevron_right</mat-icon></button>
-      <button matTooltip="Configurar serviços, preços e duração dos atendimentos" matTooltipPosition="left" (click)="notify('Prévia: gestão de serviços ainda não implementada.')"><mat-icon>content_cut</mat-icon><span><strong>Serviços</strong><small>Preços e duração</small></span><mat-icon>chevron_right</mat-icon></button>
-      <button matTooltip="Alterar horários, regras e preferências da barbearia" matTooltipPosition="left" (click)="notify('Prévia: configurações ainda não implementadas.')"><mat-icon>tune</mat-icon><span><strong>Configurações</strong><small>Regras do sistema</small></span><mat-icon>chevron_right</mat-icon></button>
+      <button matTooltip="Configurar serviços, preços e duração dos atendimentos" matTooltipPosition="left" (click)="openServiceManager()"><mat-icon>content_cut</mat-icon><span><strong>Serviços</strong><small>Preços e duração</small></span><mat-icon>chevron_right</mat-icon></button>
+      <button matTooltip="Controlar receitas, despesas e fluxo de caixa" matTooltipPosition="left" (click)="openFinancialManager()"><mat-icon>account_balance</mat-icon><span><strong>Financeiro</strong><small>Caixa, entradas e despesas</small></span><mat-icon>chevron_right</mat-icon></button>
     </aside>
   </div>
 
@@ -96,6 +96,84 @@
             <label class="active-check"><input name="active" type="checkbox" [(ngModel)]="editingBarber.active" /> Disponível para novos agendamentos</label>
             <div class="form-actions"><button mat-button type="button" (click)="barberFormOpen = false">Cancelar</button><button mat-flat-button class="primary-button" type="submit">Salvar barbeiro</button></div>
           </form>
+        }
+      </section>
+    </div>
+  }
+  @if (serviceManagerOpen) {
+    <div class="barber-manager-backdrop" (click)="closeServiceManager()">
+      <section class="barber-manager" role="dialog" aria-modal="true" aria-labelledby="service-manager-title" (click)="$event.stopPropagation()">
+        <header class="manager-heading">
+          <div><p class="eyebrow"><span></span> Catálogo</p><h2 id="service-manager-title">Gestão de serviços</h2><p>Organize os serviços disponíveis no fluxo de agendamento.</p></div>
+          <button mat-icon-button aria-label="Fechar gestão de serviços" (click)="closeServiceManager()"><mat-icon>close</mat-icon></button>
+        </header>
+        <div class="manager-toolbar">
+          <label><mat-icon>search</mat-icon><input type="search" placeholder="Buscar por nome ou descrição" [ngModel]="serviceSearch()" (ngModelChange)="serviceSearch.set($event)" /></label>
+          <button mat-flat-button class="primary-button" (click)="newService()"><mat-icon>add</mat-icon> Novo serviço</button>
+        </div>
+        <div class="service-management-list">
+          @for (service of filteredServices(); track service.id) {
+            <article>
+              <span class="service-icon"><mat-icon>{{ service.icon }}</mat-icon></span>
+              <div class="service-info"><strong>{{ service.name }}</strong><small>{{ service.description }}</small></div>
+              <span class="service-duration"><mat-icon>schedule</mat-icon>{{ service.duration }} min</span>
+              <strong class="service-price">{{ currency(service.price) }}</strong>
+              <div class="barber-row-actions">
+                <button mat-icon-button [attr.aria-label]="'Editar ' + service.name" matTooltip="Editar serviço" (click)="editService(service)"><mat-icon>edit</mat-icon></button>
+                <button mat-icon-button class="remove-barber" [attr.aria-label]="'Remover ' + service.name" matTooltip="Remover serviço" (click)="removeService(service)"><mat-icon>delete_outline</mat-icon></button>
+              </div>
+            </article>
+          } @empty { <div class="manager-empty"><mat-icon>search_off</mat-icon><p>Nenhum serviço encontrado.</p></div> }
+        </div>
+        @if (serviceFormOpen) {
+          <form class="barber-form" (ngSubmit)="saveService()">
+            <div class="form-title"><div><h3>{{ editingService.id ? 'Editar serviço' : 'Novo serviço' }}</h3><p>Defina como o serviço será exibido no agendamento.</p></div><button mat-icon-button type="button" aria-label="Fechar formulário" (click)="serviceFormOpen = false"><mat-icon>close</mat-icon></button></div>
+            <div class="barber-form-grid">
+              <label>Nome<input name="serviceName" [(ngModel)]="editingService.name" placeholder="Ex.: Corte degradê" required /></label>
+              <label>Ícone Material<input name="serviceIcon" [(ngModel)]="editingService.icon" placeholder="content_cut" /></label>
+              <label class="full-field">Descrição<input name="serviceDescription" [(ngModel)]="editingService.description" placeholder="Breve descrição do atendimento" required /></label>
+              <label>Duração (minutos)<input name="serviceDuration" type="number" min="10" step="5" [(ngModel)]="editingService.duration" required /></label>
+              <label>Preço (R$)<input name="servicePrice" type="number" min="1" step="0.01" [(ngModel)]="editingService.price" required /></label>
+            </div>
+            <div class="form-actions"><button mat-button type="button" (click)="serviceFormOpen = false">Cancelar</button><button mat-flat-button class="primary-button" type="submit">Salvar serviço</button></div>
+          </form>
+        }
+      </section>
+    </div>
+  }
+  @if (bookingManagerOpen) {
+    <div class="barber-manager-backdrop" (click)="closeBookingManager()">
+      <section class="barber-manager booking-manager" role="dialog" aria-modal="true" aria-labelledby="booking-manager-title" (click)="$event.stopPropagation()">
+        <header class="manager-heading"><div><p class="eyebrow"><span></span> Operação</p><h2 id="booking-manager-title">Gestão de agendamentos</h2><p>Consulte a agenda da equipe e atualize cada atendimento.</p></div><button mat-icon-button aria-label="Fechar" (click)="closeBookingManager()"><mat-icon>close</mat-icon></button></header>
+        <div class="booking-summary"><span><small>Confirmados</small><strong>{{ confirmedBookings() }}</strong></span><span><small>Receita concluída</small><strong>{{ currency(completedRevenue()) }}</strong></span></div>
+        <div class="booking-filters">
+          <label class="booking-search"><mat-icon>search</mat-icon><input type="search" placeholder="Cliente, telefone, barbeiro ou serviço" [ngModel]="bookingSearch()" (ngModelChange)="bookingSearch.set($event)" /></label>
+          <label><span>Status</span><select [ngModel]="bookingStatus()" (ngModelChange)="bookingStatus.set($event)"><option value="todos">Todos</option><option value="confirmado">Confirmados</option><option value="concluido">Concluídos</option><option value="cancelado">Cancelados</option></select></label>
+          <label><span>Data</span><input type="date" [ngModel]="bookingDate()" (ngModelChange)="bookingDate.set($event)" /></label>
+          <button mat-button type="button" (click)="clearBookingFilters()">Limpar</button>
+        </div>
+        <div class="admin-booking-list">
+          @for (booking of filteredBookings(); track booking.id) {
+            <article [class.cancelled]="booking.status === 'cancelado'" [class.completed]="booking.status === 'concluido'">
+              <time><strong>{{ booking.time }}</strong><small>{{ booking.date }}</small></time><div><strong>{{ booking.customer.name }}</strong><small>{{ booking.customer.phone }}</small></div><div><strong>{{ booking.service.name }}</strong><small>{{ booking.barber.name }} · {{ currency(booking.service.price) }}</small></div><span class="booking-status" [class]="'booking-status ' + booking.status">{{ booking.status }}</span>
+              @if (booking.status === 'confirmado') { <div class="booking-actions"><button mat-icon-button aria-label="Concluir" matTooltip="Marcar como concluído" (click)="completeBooking(booking)"><mat-icon>done_all</mat-icon></button><button mat-icon-button class="remove-barber" aria-label="Cancelar" matTooltip="Cancelar e liberar horário" (click)="cancelBooking(booking)"><mat-icon>event_busy</mat-icon></button></div> }
+            </article>
+          } @empty { <div class="manager-empty"><mat-icon>event_busy</mat-icon><p>Nenhum agendamento encontrado.</p></div> }
+        </div>
+      </section>
+    </div>
+  }
+  @if (financialManagerOpen) {
+    <div class="barber-manager-backdrop" (click)="closeFinancialManager()">
+      <section class="barber-manager financial-manager" role="dialog" aria-modal="true" aria-labelledby="financial-title" (click)="$event.stopPropagation()">
+        <header class="manager-heading"><div><p class="eyebrow"><span></span> Livro-caixa</p><h2 id="financial-title">Gestão financeira</h2><p>Receitas dos atendimentos e lançamentos internos da barbearia.</p></div><button mat-icon-button aria-label="Fechar financeiro" (click)="closeFinancialManager()"><mat-icon>close</mat-icon></button></header>
+        <div class="finance-toolbar"><label>Competência<input type="month" [ngModel]="financialMonth()" (ngModelChange)="financialMonth.set($event)" /></label><label>Tipo<select [ngModel]="financialType()" (ngModelChange)="financialType.set($event)"><option value="todos">Todos</option><option value="receita">Receitas</option><option value="despesa">Despesas</option></select></label><button mat-stroked-button (click)="exportFinancialReport()"><mat-icon>download</mat-icon> Exportar</button><button mat-flat-button class="primary-button" (click)="newFinancialEntry('despesa')"><mat-icon>add</mat-icon> Novo lançamento</button></div>
+        <div class="finance-summary"><article class="income"><small>Receitas</small><strong>{{ currency(financialIncome()) }}</strong><span>Atendimentos + entradas</span></article><article class="expense"><small>Despesas</small><strong>{{ currency(financialExpenses()) }}</strong><span>Custos no período</span></article><article class="balance" [class.negative]="financialBalance() < 0"><small>Resultado</small><strong>{{ currency(financialBalance()) }}</strong><span>Receitas menos despesas</span></article></div>
+        <div class="financial-ledger">
+          @for (entry of filteredFinancialEntries(); track entry.id) { <article><span class="entry-type" [class.expense]="entry.type === 'despesa'"><mat-icon>{{ entry.type === 'receita' ? 'south_west' : 'north_east' }}</mat-icon></span><div><strong>{{ entry.description }}</strong><small>{{ entry.category }} · {{ entry.paymentMethod }}</small></div><time>{{ entry.date }}</time><strong class="entry-value" [class.expense]="entry.type === 'despesa'">{{ entry.type === 'despesa' ? '−' : '+' }} {{ currency(entry.amount) }}</strong><span class="entry-source">{{ entry.source === 'agendamento' ? 'Automático' : 'Manual' }}</span>@if (entry.source === 'manual') { <div class="booking-actions"><button mat-icon-button aria-label="Editar lançamento" (click)="editFinancialEntry(entry)"><mat-icon>edit</mat-icon></button><button mat-icon-button class="remove-barber" aria-label="Excluir lançamento" (click)="removeFinancialEntry(entry)"><mat-icon>delete_outline</mat-icon></button></div> }</article> } @empty { <div class="manager-empty"><mat-icon>receipt_long</mat-icon><p>Nenhum lançamento neste período.</p></div> }
+        </div>
+        @if (financialFormOpen) {
+          <form class="barber-form" (ngSubmit)="saveFinancialEntry()"><div class="form-title"><div><h3>{{ editingFinancialEntry.id ? 'Editar lançamento' : 'Novo lançamento' }}</h3><p>Registre uma entrada ou despesa interna.</p></div><button mat-icon-button type="button" aria-label="Fechar formulário" (click)="financialFormOpen = false"><mat-icon>close</mat-icon></button></div><div class="barber-form-grid"><label>Tipo<select name="financeType" [(ngModel)]="editingFinancialEntry.type"><option value="receita">Receita</option><option value="despesa">Despesa</option></select></label><label>Data<input name="financeDate" type="date" [(ngModel)]="editingFinancialEntry.date" required /></label><label class="full-field">Descrição<input name="financeDescription" [(ngModel)]="editingFinancialEntry.description" placeholder="Ex.: Compra de produtos" required /></label><label>Categoria<select name="financeCategory" [(ngModel)]="editingFinancialEntry.category"><option>Custos operacionais</option><option>Produtos e materiais</option><option>Aluguel e contas</option><option>Marketing</option><option>Folha e comissões</option><option>Impostos</option><option>Outras receitas</option><option>Outras despesas</option></select></label><label>Pagamento<select name="paymentMethod" [(ngModel)]="editingFinancialEntry.paymentMethod"><option value="pix">Pix</option><option value="dinheiro">Dinheiro</option><option value="cartao">Cartão</option><option value="transferencia">Transferência</option><option value="outro">Outro</option></select></label><label>Valor (R$)<input name="financeAmount" type="number" min="0.01" step="0.01" [(ngModel)]="editingFinancialEntry.amount" required /></label></div><div class="form-actions"><button mat-button type="button" (click)="financialFormOpen = false">Cancelar</button><button mat-flat-button class="primary-button" type="submit">Salvar lançamento</button></div></form>
         }
       </section>
     </div>
