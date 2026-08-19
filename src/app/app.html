@@ -14,8 +14,6 @@
     >
     <a routerLink="/agendar" routerLinkActive="active" (click)="closeMenu()">Agendar</a>
     <a routerLink="/minhas-reservas" routerLinkActive="active" (click)="closeMenu()">Minhas reservas</a>
-    <a routerLink="/barbeiro" routerLinkActive="active" (click)="closeMenu()">Área do barbeiro</a>
-    <a routerLink="/admin" routerLinkActive="active" (click)="closeMenu()">Admin</a>
   </nav>
 
   <a mat-flat-button class="header-cta" routerLink="/agendar" (click)="closeMenu()">
@@ -37,5 +35,9 @@
     <span><strong>QUIDUTE</strong><small>BARBER SHOP</small></span>
   </a>
   <p>Estilo, cuidado e tradição desde 2016.</p>
+  <a class="management-access" [href]="managementAppUrl" aria-label="Acessar área de gestão">
+    <mat-icon>lock_outline</mat-icon>
+    Área de gestão
+  </a>
   <small>© {{ currentYear }} Quidute Barber Shop</small>
 </footer>

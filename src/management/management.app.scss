@@ -1,0 +1,12 @@
+.management-topbar {
+  .brand small { letter-spacing: .24em; }
+  nav { margin-left: auto; }
+  .client-app-link { align-items: center; display: inline-flex; gap: 6px; }
+  .client-app-link mat-icon { font-size: 16px; height: 16px; width: 16px; }
+  .logout-button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+  .logout-button mat-icon { font-size: 18px; height: 18px; width: 18px; }
+}
+
+@media (max-width: 760px) {
+  .management-topbar nav { margin-left: 0; }
+}

@@ -8,6 +8,29 @@ seguir.
 > autenticação, autorização e integrações externas deverão ser implementadas no
 > backend.
 
+## Aplicações do workspace
+
+O workspace produz duas aplicações Angular independentes, mantendo a mesma identidade
+visual e reaproveitando os modelos, serviços e páginas já implementados:
+
+- `quidute-cliente`: início, agendamento e reservas do cliente.
+- `quidute-gestao`: administração e área de trabalho do barbeiro.
+
+Para desenvolvimento local:
+
+```bash
+npm run start:cliente  # http://localhost:4200
+npm run start:gestao   # http://localhost:4201
+```
+
+Para gerar os dois artefatos de produção, execute `npm run build`. Separar os bundles
+evita publicar telas administrativas no app do cliente. Essa separação complementa,
+mas não substitui, a autorização por perfil que deverá ser aplicada pela API.
+
+Enquanto o projeto usa `localStorage`, os builds devem ser publicados no mesmo domínio:
+cliente em `/` e gestão em `/gestao/`. Assim, alterações de agenda continuam visíveis nas
+duas aplicações. Com um backend real, essa restrição deixa de existir.
+
 ## Objetivo
 
 Permitir que clientes reservem serviços em horários realmente disponíveis e

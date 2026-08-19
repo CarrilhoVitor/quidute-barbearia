@@ -1,0 +1,20 @@
+<section class="login-page">
+  <div class="login-card">
+    <a class="login-brand" href="/" aria-label="Voltar ao site da Quidute">
+      <img src="assets/logo-oudute.png" alt="Quidute Barber Shop" />
+      <span><strong>QUIDUTE</strong><small>GESTÃO</small></span>
+    </a>
+    <div class="login-heading">
+      <span class="login-icon"><mat-icon>admin_panel_settings</mat-icon></span>
+      <p>Área restrita</p><h1>Acesse a gestão</h1>
+      <span>Entre com suas credenciais para abrir o painel administrativo.</span>
+    </div>
+    <form (ngSubmit)="submit()">
+      <label><span>Usuário</span><div class="login-field"><mat-icon>person_outline</mat-icon><input name="username" [(ngModel)]="username" autocomplete="username" placeholder="Digite seu usuário" required autofocus /></div></label>
+      <label><span>Senha</span><div class="login-field"><mat-icon>lock_outline</mat-icon><input name="password" [(ngModel)]="password" [type]="passwordVisible() ? 'text' : 'password'" autocomplete="current-password" placeholder="Digite sua senha" required /><button type="button" (click)="passwordVisible.set(!passwordVisible())" [attr.aria-label]="passwordVisible() ? 'Ocultar senha' : 'Mostrar senha'"><mat-icon>{{ passwordVisible() ? 'visibility_off' : 'visibility' }}</mat-icon></button></div></label>
+      @if (invalidCredentials()) { <p class="login-error" role="alert"><mat-icon>error_outline</mat-icon> Usuário ou senha incorretos.</p> }
+      <button class="login-submit" type="submit">Entrar no painel <mat-icon>arrow_forward</mat-icon></button>
+    </form>
+    <a class="back-link" href="/"><mat-icon>arrow_back</mat-icon> Voltar para o site</a>
+  </div>
+</section>

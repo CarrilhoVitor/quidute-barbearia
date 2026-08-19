@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "oudute-web": {
+    "quidute-cliente": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -65,10 +65,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "oudute-web:build:production"
+              "buildTarget": "quidute-cliente:build:production"
             },
             "development": {
-              "buildTarget": "oudute-web:build:development"
+              "buildTarget": "quidute-cliente:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -96,6 +96,50 @@
             ]
           }
         }
+      }
+    },
+    "quidute-gestao": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": { "style": "scss" }
+      },
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/management/main.ts",
+            "index": "src/management-index.html",
+            "baseHref": "/gestao/",
+            "polyfills": ["zone.js"],
+            "tsConfig": "tsconfig.management.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [{ "glob": "**/*", "input": "public" }],
+            "styles": ["src/styles.scss"]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                { "type": "initial", "maximumWarning": "500kB", "maximumError": "1MB" },
+                { "type": "anyComponentStyle", "maximumWarning": "30kB", "maximumError": "45kB" }
+              ],
+              "outputHashing": "all"
+            },
+            "development": { "optimization": false, "extractLicenses": false, "sourceMap": true }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": { "buildTarget": "quidute-gestao:build:production" },
+            "development": { "buildTarget": "quidute-gestao:build:development" }
+          },
+          "defaultConfiguration": "development"
+        },
+        "extract-i18n": { "builder": "@angular/build:extract-i18n" }
       }
     }
   }

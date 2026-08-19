@@ -12,6 +12,7 @@ import { BookingRequest } from '../../core/models/booking.model';
 import { BookingApiService } from '../booking/booking-api.service';
 import { AdminApiService } from './admin-api.service';
 import { FinancialEntry, FinancialService } from './financial.service';
+import { createId } from '../../core/utils/id';
 
 @Component({
   selector: 'app-admin-page',
@@ -134,7 +135,7 @@ export class AdminPage {
     const images = Array.from({ length: 5 }, (_, index) => `assets/barbers/barber-${index + 1}.webp`);
     const saved: ManagedBarber = {
       ...this.editingBarber,
-      id: this.editingBarber.id || crypto.randomUUID(),
+      id: this.editingBarber.id || createId(),
       name,
       specialty,
       image: this.editingBarber.image || images[this.barbers().length % images.length],
@@ -195,7 +196,7 @@ export class AdminPage {
     const isNew = !this.editingService.id;
     this.serviceCatalog.save({
       ...this.editingService,
-      id: this.editingService.id || crypto.randomUUID(),
+      id: this.editingService.id || createId(),
       name, description, duration, price,
       icon: this.editingService.icon.trim() || 'content_cut',
     });
@@ -247,7 +248,7 @@ export class AdminPage {
     if (entry.description.trim().length < 3 || !entry.category || !entry.date || amount <= 0) {
       this.notification.show('Preencha descrição, categoria, data e valor válidos.'); return;
     }
-    this.financialService.save({ ...entry, id: entry.id || crypto.randomUUID(), amount, description: entry.description.trim() });
+    this.financialService.save({ ...entry, id: entry.id || createId(), amount, description: entry.description.trim() });
     this.refreshFinancial(); this.financialFormOpen = false;
     this.notification.show('Lançamento financeiro salvo.');
   }

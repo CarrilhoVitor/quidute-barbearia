@@ -113,7 +113,8 @@ export class BookingPage {
     }
 
     this.submitting = true;
-    this.bookingApi
+    try {
+      this.bookingApi
       .create({
         service,
         barber,
@@ -132,6 +133,10 @@ export class BookingPage {
           this.flow.step.set(3);
         },
       });
+    } catch {
+      this.submitting = false;
+      this.notification.show('Não foi possível confirmar a reserva. Tente novamente.');
+    }
   }
 
   startAnotherBooking(): void {

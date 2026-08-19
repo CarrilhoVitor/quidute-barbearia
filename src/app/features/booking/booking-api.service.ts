@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable, delay, of, throwError } from 'rxjs';
 import { BookingRequest } from '../../core/models/booking.model';
+import { createId } from '../../core/utils/id';
 
 @Injectable({ providedIn: 'root' })
 export class BookingApiService {
@@ -23,7 +24,7 @@ export class BookingApiService {
 
     const savedBooking: BookingRequest = {
       ...request,
-      id: crypto.randomUUID(),
+      id: createId(),
       status: 'confirmado',
       createdAt: new Date().toISOString(),
     };

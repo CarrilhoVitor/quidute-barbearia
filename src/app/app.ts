@@ -13,8 +13,18 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 export class App {
   readonly menuOpen = signal(false);
   readonly currentYear = new Date().getFullYear();
+  readonly managementAppUrl = this.resolveManagementAppUrl();
 
   closeMenu(): void {
     this.menuOpen.set(false);
+  }
+
+  private resolveManagementAppUrl(): string {
+    const url = new URL(window.location.origin);
+    if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') {
+      url.port = '4201';
+    }
+    url.pathname = '/gestao/';
+    return url.toString();
   }
 }

@@ -17,16 +17,6 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/customer/customer-bookings.page').then((page) => page.CustomerBookingsPage),
   },
-  {
-    path: 'barbeiro',
-    title: 'Área do barbeiro | Quidute',
-    loadComponent: () => import('./features/barber/barber.page').then((page) => page.BarberPage),
-  },
-  {
-    path: 'admin',
-    title: 'Administração | Quidute',
-    loadComponent: () => import('./features/admin/admin.page').then((page) => page.AdminPage),
-  },
   { path: '', pathMatch: 'full', redirectTo: 'inicio' },
   { path: '**', redirectTo: 'inicio' },
 ];

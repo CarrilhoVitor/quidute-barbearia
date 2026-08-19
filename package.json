@@ -1,12 +1,17 @@
 {
-  "name": "oudute-web",
+  "name": "quidute-workspace",
   "version": "0.1.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "start": "ng serve quidute-cliente",
+    "start:cliente": "ng serve quidute-cliente",
+    "start:gestao": "ng serve quidute-gestao --port 4201",
+    "build": "npm run build:cliente && npm run build:gestao",
+    "build:vercel": "npm run build && node scripts/build-vercel.mjs",
+    "build:cliente": "ng build quidute-cliente",
+    "build:gestao": "ng build quidute-gestao",
+    "watch": "ng build quidute-cliente --watch --configuration development",
+    "test": "ng test quidute-cliente"
   },
   "prettier": {
     "printWidth": 100,

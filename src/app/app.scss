@@ -7,6 +7,8 @@ app-root {
   --muted: #77736d;
   display: block;
   min-height: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
   background: var(--paper);
   color: var(--ink);
 }
@@ -259,6 +261,9 @@ h1,h2,h3,p { margin-top: 0; }
 
 footer { align-items: center; background: #080c0f; color: white; display: flex; justify-content: space-between; padding: 35px clamp(24px,7vw,112px); }
 footer p, footer > small { color: #777; margin: 0; }.footer-brand img { height: 44px; width: 44px; }
+.management-access { align-items: center; color: #666; display: inline-flex; font-size: 10px; gap: 5px; letter-spacing: .05em; text-decoration: none; transition: color .2s ease; }
+.management-access:hover { color: var(--accent); }
+.management-access mat-icon { font-size: 14px; height: 14px; width: 14px; }
 .view-enter { animation: pageIn .55s cubic-bezier(.2,.75,.25,1) both; }
 @keyframes pageIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.025); } }

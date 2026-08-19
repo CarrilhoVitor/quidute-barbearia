@@ -1,0 +1,21 @@
+@if (auth.authenticated()) {
+<a class="skip-link" href="#management-content">Pular para o conteúdo</a>
+<header class="topbar management-topbar">
+  <a class="brand" routerLink="/admin" aria-label="Ir para o painel" (click)="closeMenu()">
+    <img src="assets/logo-oudute.png" alt="Quidute Barber Shop" />
+    <span><strong>QUIDUTE</strong><small>GESTÃO</small></span>
+  </a>
+  <nav id="management-navigation" [class.open]="menuOpen()" aria-label="Navegação da gestão">
+    <a routerLink="/admin" routerLinkActive="active" (click)="closeMenu()">Administração</a>
+    <a routerLink="/barbeiro" routerLinkActive="active" (click)="closeMenu()">Área do barbeiro</a>
+    <a class="client-app-link" [href]="clientAppUrl">Abrir app do cliente <mat-icon>open_in_new</mat-icon></a>
+    <button class="logout-button" type="button" (click)="logout()"><mat-icon>logout</mat-icon> Sair</button>
+  </nav>
+  <button class="menu-button" type="button" [attr.aria-label]="menuOpen() ? 'Fechar menu' : 'Abrir menu'" aria-controls="management-navigation" [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())">
+    <mat-icon>{{ menuOpen() ? 'close' : 'menu' }}</mat-icon>
+  </button>
+</header>
+}
+<main id="management-content">
+  <router-outlet />
+</main>

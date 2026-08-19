@@ -8,6 +8,7 @@ import { formatCurrency } from '../../core/utils/currency';
 import { BookingApiService } from '../booking/booking-api.service';
 import { ServiceCatalogService } from '../home/service-catalog.service';
 import { BarberApiService, ManagedAppointment } from './barber-api.service';
+import { createId } from '../../core/utils/id';
 
 @Component({ selector: 'app-barber-page', imports: [FormsModule, MatButtonModule, MatIconModule], templateUrl: './barber.page.html' })
 export class BarberPage {
@@ -61,7 +62,7 @@ export class BarberPage {
   editService(service: BarberService): void { this.editingService = { ...service }; }
   saveService(): void {
     if (!this.editingService.name.trim() || this.editingService.duration < 5 || this.editingService.price < 0) { this.notification.show('Preencha nome, duração e preço válidos.'); return; }
-    const service = { ...this.editingService, id: this.editingService.id || crypto.randomUUID(), name: this.editingService.name.trim() };
+    const service = { ...this.editingService, id: this.editingService.id || createId(), name: this.editingService.name.trim() };
     this.catalog.save(service); this.services.set(this.catalog.getServices()); this.editingService = this.blankService(); this.notification.show('Serviço salvo e disponibilizado no fluxo do cliente.');
   }
   removeService(service: BarberService): void { if (!confirm(`Remover ${service.name}?`)) return; this.catalog.remove(service.id); this.services.set(this.catalog.getServices()); }
