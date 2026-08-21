@@ -111,7 +111,10 @@
           "builder": "@angular/build:application",
           "options": {
             "browser": "src/management/main.ts",
-            "index": "src/management-index.html",
+            "index": {
+              "input": "src/management-index.html",
+              "output": "index.html"
+            },
             "baseHref": "/gestao/",
             "polyfills": ["zone.js"],
             "tsConfig": "tsconfig.management.json",
